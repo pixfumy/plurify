@@ -20,7 +20,7 @@ class PluralKitApiClient {
     public static PlayerAltersConfig requestSystemMembersFromPluralKit(ServerPlayer player, String pkSystemId) {
         AtomicReference<PlayerAltersConfig> playerAltersConfig = new AtomicReference<>();
         try {
-            if (!pkSystemId.matches("^[a-zA-Z0-9_]*$")) {
+            if (!pkSystemId.matches("^[a-zA-Z\\-]*$")) {
                 throw new InputMismatchException();
             }
 

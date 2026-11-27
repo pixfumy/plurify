@@ -27,23 +27,49 @@ dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	implementation "org.mockito:mockito-junit-jupiter:5.24.0"
+
 	implementation include("eu.pb4:sgui:2.2.1+26.3")
 	implementation include("eu.pb4:polymer-resource-pack:0.18.7+26.3")
 
-	Set<String> fabricApiModules = [
-			'fabric-api-base',
-			'fabric-networking-api-v1',
-			'fabric-lifecycle-events-v1',
-			'fabric-key-mapping-api-v1',
-			'fabric-resource-loader-v1'
-	]
-
-	// Add each fabric API module as a dependency
-	fabricApiModules.forEach {
-		implementation include(fabricApi.module(it, project.fabric_api_version))
-	}
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	implementation include("com.konghq:unirest-java:3.11.09:standalone")
+
+}
+
+test {
+	useJUnitPlatform()
+}
+
+tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	jvmArgs.add("-Dfabric.client.gametest")
+	// Whether to use XVFB to run the game, using a virtual framebuffer. This is useful for headless CI environments.
+	// Defaults to true only on Linux and when the "CI" environment variable is set.
+	// XVFB must be installed, on Debian-based systems you can install it with: `apt install xvfb`
+	useXVFB = true
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "plurify-test"
+		enableGameTests = true // Default is true
+		enableClientGameTests = true // Default is true
+		eula = true // By setting this to true, you agree to the Minecraft EULA.
+	}
+}
+
+tasks.register('deleteServerGameTestRunDir', Delete) {
+	delete file('build/run/gameTest') // Or 'run/gameTest' depending on your configured runDir
+}
+
+tasks.named('deleteGameTestRunDir') {
+	dependsOn 'deleteServerGameTestRunDir'
 }
 
 processResources {

@@ -1,15 +1,18 @@
 package net.pixfumy.plurify.gui;
 
+import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.pixfumy.plurify.gui.icon.PlurifyIcon;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.VisibleForTesting;
 
 public class PlurifyChestGui extends SimpleGui {
 
@@ -54,4 +57,8 @@ public class PlurifyChestGui extends SimpleGui {
         }
     }
 
+    @VisibleForTesting
+    public boolean sendClick(int i, ClickType clickType) {
+        return click(i, clickType, ContainerInput.PICKUP);
+    }
 }

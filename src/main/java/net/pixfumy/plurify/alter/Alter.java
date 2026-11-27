@@ -1,15 +1,11 @@
 package net.pixfumy.plurify.alter;
 
-import com.google.gson.JsonElement;
-import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -17,15 +13,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stat;
-import net.minecraft.stats.StatType;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -34,6 +27,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.pixfumy.plurify.PlurifyMain;
@@ -388,6 +382,121 @@ public class Alter {
 
     public boolean isCurrentAlter() {
         return ((IAltersOwner) player).plurify$getCurrentAlter() == this;
+    }
+
+    public void fromEntityDataCompoundTag(CompoundTag entityDataNbt) {
+        ValueInput nbtReadView = TagValueInput.create(new ProblemReporter.ScopedCollector(PlurifyMain.LOGGER), player.registryAccess(), entityDataNbt);
+        List<ItemStack> mainInventoryListReadView = Objects.requireNonNull(nbtReadView.listOrEmpty("Inventory", ItemStack.OPTIONAL_CODEC).stream().toList());
+        for (int i = 0; i < mainInventoryListReadView.size(); i++) {
+            this.getPlayerInventory().setItem(i, mainInventoryListReadView.get(i));
+        }
+
+        List<ItemStack> enderChestInventoryListReadView = Objects.requireNonNull(nbtReadView.listOrEmpty("EnderItems", ItemStack.OPTIONAL_CODEC).stream().toList());
+        for (int i = 0; i < enderChestInventoryListReadView.size(); i++) {
+            this.getEnderChestInventory().setItem(i, enderChestInventoryListReadView.get(i));
+        }
+
+        List<AttributeInstance.Packed> packedAttributes = Objects.requireNonNull(nbtReadView.listOrEmpty("PackedAttributes", AttributeInstance.Packed.CODEC).stream().toList());
+        this.setAttributes(packedAttributes);
+
+        List<MobEffectInstance> activeEffects = Objects.requireNonNull(nbtReadView.listOrEmpty("ActiveEffects", MobEffectInstance.CODEC).stream().toList());
+        this.setActiveEffects(activeEffects);
+
+        this.setLevel(player.level().getServer().getLevel(nbtReadView.read("World", ServerLevel.RESOURCE_KEY_CODEC).get()));
+        this.setPosition(nbtReadView.read("Position", Vec3.CODEC).get());
+        this.setRotation(nbtReadView.read("Rotation", Vec2.CODEC).get());
+
+        this.setRespawn(nbtReadView.read("Respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null));
+
+        this.setHealth(nbtReadView.read("Health", Codec.FLOAT).get());
+        this.setAbsorptionAmount(nbtReadView.read("AbsorptionAmount", Codec.FLOAT).get());
+
+        this.setExperienceLevel(nbtReadView.read("ExperienceLevel", Codec.INT).get());
+        this.setTotalExperience(nbtReadView.read("TotalExperience", Codec.INT).get());
+        this.setExperienceProgress(nbtReadView.read("ExperienceProgress", Codec.FLOAT).get());
+
+        this.setFoodLevel(nbtReadView.read("FoodLevel", Codec.INT).get());
+        this.setSaturationLevel(nbtReadView.read("SaturationLevel", Codec.FLOAT).get());
+        this.setExhaustion(nbtReadView.read("ExperienceLevel", Codec.FLOAT).get());
+        this.setFoodTickTimer(nbtReadView.read("FoodTickTimer", Codec.INT).get());
+
+        this.setRemainingFireTicks(nbtReadView.read("RemainingFireTicks", Codec.INT).get());
+        this.setAirSupply(nbtReadView.read("AirSupply", Codec.INT).get());
+        this.setTicksFrozen(nbtReadView.read("TicksFrozen", Codec.INT).get());
+
+        this.setVehicle(nbtReadView.read("Vehicle", CompoundTag.CODEC).orElse(null));
+
+        this.setEnderPearls(nbtReadView.read("EnderPearls", CompoundTag.CODEC).get());
+
+        this.setShoulderEntityLeft(nbtReadView.read("ShoulderEntityLeft", CompoundTag.CODEC).get());
+        this.setShoulderEntityRight(nbtReadView.read("ShoulderEntityRight", CompoundTag.CODEC).get());
+
+        this.setKeepInventory(nbtReadView.read("KeepInventory", Codec.BOOL).get());
+    }
+
+    public TagValueOutput toEntityDataCompoundTag() {
+        Inventory playerInventory = this.getPlayerInventory();
+
+        TagValueOutput nbtWriteView = TagValueOutput.createWithContext(new ProblemReporter.ScopedCollector(PlurifyMain.LOGGER), player.registryAccess());
+        ValueOutput.TypedOutputList<ItemStack> mainInventoryListAppender = nbtWriteView.list("Inventory", ItemStack.OPTIONAL_CODEC);
+        for (int i = 0; i < playerInventory.getContainerSize(); i++) {
+            mainInventoryListAppender.add(playerInventory.getItem(i));
+        }
+
+        PlayerEnderChestContainer enderChestInventory = this.getEnderChestInventory();
+        ValueOutput.TypedOutputList<ItemStack> enderChestInventoryListAppender = nbtWriteView.list("EnderItems", ItemStack.OPTIONAL_CODEC);
+        for (int i = 0; i < this.getEnderChestInventory().getContainerSize(); i++) {
+            enderChestInventoryListAppender.add(enderChestInventory.getItem(i));
+        }
+
+        List<AttributeInstance.Packed> packedAttributes = this.getAttributes();
+        ValueOutput.TypedOutputList<AttributeInstance.Packed> packedAttributeOutputList = nbtWriteView.list("PackedAttributes", AttributeInstance.Packed.CODEC);
+        for (int i = 0; i < packedAttributes.size(); i++) {
+            packedAttributeOutputList.add(packedAttributes.get(i));
+        }
+
+        List<MobEffectInstance> activeEffects = this.getActiveEffects();
+        ValueOutput.TypedOutputList<MobEffectInstance> activeEffectsOutputList = nbtWriteView.list("ActiveEffects", MobEffectInstance.CODEC);
+        for (int i = 0; i < activeEffects.size(); i++) {
+            activeEffectsOutputList.add(activeEffects.get(i));
+        }
+
+        nbtWriteView.store("World", ServerLevel.RESOURCE_KEY_CODEC, this.getLevel().dimension());
+        nbtWriteView.store("Position", Vec3.CODEC, this.getPosition());
+        nbtWriteView.store("Rotation", Vec2.CODEC, this.getRotation());
+
+        if (this.getRespawn() != null) {
+            nbtWriteView.store("Respawn", ServerPlayer.RespawnConfig.CODEC, this.getRespawn());
+        }
+
+        nbtWriteView.store("Health", Codec.FLOAT, this.getHealth());
+        nbtWriteView.store("AbsorptionAmount", Codec.FLOAT, this.getAbsorptionAmount());
+
+        nbtWriteView.store("ExperienceLevel", Codec.INT, this.getExperienceLevel());
+        nbtWriteView.store("TotalExperience", Codec.INT, this.getTotalExperience());
+        nbtWriteView.store("ExperienceProgress", Codec.FLOAT, this.getExperienceProgress());
+
+        nbtWriteView.store("FoodLevel", Codec.INT, this.getFoodLevel());
+        nbtWriteView.store("SaturationLevel", Codec.FLOAT, this.getSaturationLevel());
+        nbtWriteView.store("Exhaustion", Codec.FLOAT, this.getExhaustion());
+        nbtWriteView.store("FoodTickTimer", Codec.INT, this.getTotalExperience());
+
+        nbtWriteView.store("RemainingFireTicks", Codec.INT, this.getRemainingFireTicks());
+        nbtWriteView.store("AirSupply", Codec.INT, this.getAirSupply());
+        nbtWriteView.store("TicksFrozen", Codec.INT, this.getTicksFrozen());
+
+        nbtWriteView.store("KeepInventory", Codec.BOOL, this.hasKeepInventory());
+
+        CompoundTag vehicle = this.getVehicle();
+        if (vehicle != null) {
+            nbtWriteView.store("Vehicle", CompoundTag.CODEC, vehicle);
+        }
+
+        nbtWriteView.store("EnderPearls", CompoundTag.CODEC, this.getEnderPearls());
+
+        nbtWriteView.store("ShoulderEntityLeft", CompoundTag.CODEC, this.getShoulderEntityLeft());
+        nbtWriteView.store("ShoulderEntityRight", CompoundTag.CODEC, this.getShoulderEntityRight());
+        return nbtWriteView;
     }
 
     public void setAlterEntityDataFromPlayer() {
