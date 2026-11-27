@@ -1,0 +1,23 @@
+{
+  "uuid": "00000000-0000-0000-0000-000000000000",
+  "inGameName": "TestPlayer",
+  "currentAlterUuid": "00000000-0000-0000-0000-000000000001",
+  "alters": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000001",
+      "name": "Alter1",
+      "icon": {
+        "item": "minecraft:carrot_on_a_stick",
+        "plurifyIconId": "plurify:avatar/sword/iron"
+      }
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000002",
+      "name": "Alter2",
+      "icon": {
+        "item": "minecraft:carrot_on_a_stick",
+        "plurifyIconId": "plurify:avatar/dog/pale_dog"
+      }
+    }
+  ]
+}

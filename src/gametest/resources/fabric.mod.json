@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "plurify-test",
+  "version": "1.0.0",
+  "name": "Plurify GameTest",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.pixfumy.plurify.testclasses.E2EGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.pixfumy.plurify.testclasses.ClientGameTest"
+    ]
+  }
+}

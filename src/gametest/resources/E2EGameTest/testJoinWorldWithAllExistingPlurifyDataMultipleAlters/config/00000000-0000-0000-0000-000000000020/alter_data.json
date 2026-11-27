@@ -1,0 +1,23 @@
+{
+  "uuid": "00000000-0000-0000-0000-000000000020",
+  "inGameName": "AllExistingPlurifyDataMultipleAlters",
+  "currentAlterUuid": "00000000-0000-0000-0000-000000000021",
+  "alters": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000021",
+      "name": "Alter1",
+      "icon": {
+        "item": "minecraft:carrot_on_a_stick",
+        "plurifyIconId": "plurify:avatar/sword/iron"
+      }
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000022",
+      "name": "Alter2",
+      "icon": {
+        "item": "minecraft:carrot_on_a_stick",
+        "plurifyIconId": "plurify:avatar/sword/iron"
+      }
+    }
+  ]
+}
