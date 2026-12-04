@@ -117,10 +117,6 @@ public class AltersIOHelper {
                 readPlayerAlterAdvancementsFromFile(player, alter);
                 readPlayerAlterStatsFromFile(player, alter);
 
-                if (currentAlterUuid.equals(alter.getUuid())) {
-                    ((IAltersOwner) player).plurify$switchToAlter(alter);
-                }
-
                 alter.setIcon(alterBasicDetail.icon().getAsItemStack());
 
                 alters.put(alter.getUuid(), alter);

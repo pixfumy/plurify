@@ -172,7 +172,7 @@ public class AlterDetailsGui extends PlurifyChestGui {
             this.setSlot(CHANGE_SKIN_SLOT, changeSkinStack, () ->
                     {
                         this.close();
-                        ServerPlayNetworking.send(player, new OpenAlterSkinScreenS2CPacket(alter.getName().getString(), alter.getUuid().toString()));
+                        ServerPlayNetworking.send(player, new OpenAlterSkinScreenS2CPacket(alter.getUuid().toString(), alter.getName().getString()));
                     });
         } else {
             changeSkinStack.set(DataComponents.LORE, ItemLore.EMPTY.withLineAdded(
