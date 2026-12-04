@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -59,18 +60,14 @@ public class PlurifyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(PlayerSwitchAlterS2CPacket.ID, ((playerSwitchAlterS2CPacket, context) -> {
 			LOGGER.info("PlurifyClient$globalReceiver(PlayerSwitchAlterS2CPacket) :: received PlayerSwitchAlterS2CPacket: " + playerSwitchAlterS2CPacket.toString());
 
-			NativeImage skinAsNativeImage = SkinsIOHelper.readPlayerAlterSkinFromFile(context.player(), playerSwitchAlterS2CPacket.alterId());
-
-			LOGGER.info("PlurifyClient$globalReceiver(PlayerSwitchAlterS2CPacket) :: processed skin from local file - " +
-					"attempting to set it for alter " + playerSwitchAlterS2CPacket.alterName() + " with UUID " + playerSwitchAlterS2CPacket.alterId());
-
-			((ISkinOwner) context.player()).plurify$setCustomSkin(skinAsNativeImage, playerSwitchAlterS2CPacket.alterId());
+			onReceiveSkinChangingPacket(context.player(), playerSwitchAlterS2CPacket.alterId(), playerSwitchAlterS2CPacket.alterName());
 		}));
 
 		ClientPlayNetworking.registerGlobalReceiver(OpenAlterSkinScreenS2CPacket.ID, (payload, context) -> {
 			LOGGER.info("PlurifyClient$globalReceiver(OpenAlterSkinScreenS2CPacket) :: received OpenAlterSkinScreenS2CPacket: " + payload.toString());
 			LOGGER.info("PlurifyClient$globalReceiver(OpenAlterSkinScreenS2CPacket) :: attempting to open AlterSkinScreen.");
 
+			onReceiveSkinChangingPacket(context.player(), payload.alterUuid(), payload.alterName());
 			context.client().gui.setScreen(new AlterSkinScreen(context.player(), payload.alterUuid(), payload.alterName()));
 		});
 
@@ -94,5 +91,18 @@ public class PlurifyClient implements ClientModInitializer {
 				context.player().sendSystemMessage(Component.translatable("plurify.system_message.sync_alters_c2s.fail").withColor(CommonColors.RED));
 			}
 		});
+
 	}
+
+	private void onReceiveSkinChangingPacket(LocalPlayer player, String alterId, String alterName) {
+		NativeImage skinAsNativeImage = SkinsIOHelper.readPlayerAlterSkinFromFile(player, alterId);
+
+		if (skinAsNativeImage != null) {
+			LOGGER.info("PlurifyClient$globalReceiver(PlayerSwitchAlterS2CPacket) :: processed skin from local file - " +
+					"attempting to set it for alter " + alterName + " with UUID " + alterId);
+		}
+
+		((ISkinOwner) player).plurify$setCustomSkin(skinAsNativeImage, alterId);
+	}
+
 }

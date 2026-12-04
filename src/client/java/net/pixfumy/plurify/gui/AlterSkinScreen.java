@@ -48,7 +48,7 @@ public class AlterSkinScreen extends Screen {
 
     private NativeImage skinAsNativeImage;
 
-    public AlterSkinScreen(LocalPlayer player, String alterName, String alterId) {
+    public AlterSkinScreen(LocalPlayer player, String alterId, String alterName) {
         super(Component.nullToEmpty(alterName));
         this.player = player;
         this.previewPlayer = new RemotePlayer(minecraft.level, new GameProfile(UUID.randomUUID(), "previewPlayer"));
@@ -90,7 +90,7 @@ public class AlterSkinScreen extends Screen {
         switchGlobalButton.active = false;
         if (skinAsNativeImage != null) {
             switchGlobalButton.active = true;
-            ((ISkinOwner) previewPlayer).plurify$setCustomSkin(skinAsNativeImage, alterId);
+            ((ISkinOwner) previewPlayer).plurify$setCustomSkin(skinAsNativeImage, alterId + "_preview");
         }
 
         this.addRenderableWidget(switchGlobalButton);
