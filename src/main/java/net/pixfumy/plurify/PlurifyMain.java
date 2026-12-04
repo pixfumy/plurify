@@ -71,9 +71,6 @@ public class PlurifyMain implements ModInitializer {
 			ServerPlayNetworking.send(serverPlayNetworkHandler.player,
 					new PlurifyHandshakeS2CPacket());
 
-			PlayerSwitchAlterS2CPacket playerSwitchAlterS2CPacket = new PlayerSwitchAlterS2CPacket(currentAlter.getUuid().toString(), currentAlter.getName().getString());
-			LOGGER.info("PlurifyMain$ServerPlayConnectionEvents.JOIN :: sending PlayerSwitchAlterS2CPacket: " + playerSwitchAlterS2CPacket);
-			ServerPlayNetworking.send(serverPlayNetworkHandler.player, playerSwitchAlterS2CPacket);
 		});
 
 		ServerPlayNetworking.registerGlobalReceiver(PlurifyHandshakeC2SPacket.ID, ((plurifyHandshakeC2SPayload, context) -> {

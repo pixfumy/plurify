@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.pixfumy.plurify.PlurifyMain;
 import net.pixfumy.plurify.alter.PlayerAltersConfig;
 import net.pixfumy.plurify.fileio.AltersIOHelper;
 import net.pixfumy.plurify.alter.IAltersOwner;
@@ -98,8 +99,13 @@ public abstract class PlayerAltersMixin extends Player implements IAltersOwner {
         alter.setPlayerAdvancementsFromAlter();
         alter.setPlayerStatsFromAlter();
 
-        ServerPlayNetworking.send(thisPlayer,
-                new PlayerSwitchAlterS2CPacket(currentAlter.getUuid().toString(), currentAlter.getName().getString()));
+        PlayerSwitchAlterS2CPacket playerSwitchAlterS2CPacket = new PlayerSwitchAlterS2CPacket(
+                currentAlter.getUuid().toString(), currentAlter.getName().getString());
+
+        PlurifyMain.LOGGER.info("PlayerAltersMixin$plurify$switchToAlter :: sending PlayerSwitchAlterS2CPacket: "
+                + playerSwitchAlterS2CPacket);
+
+        ServerPlayNetworking.send(thisPlayer, playerSwitchAlterS2CPacket);
     }
 
     @Override
