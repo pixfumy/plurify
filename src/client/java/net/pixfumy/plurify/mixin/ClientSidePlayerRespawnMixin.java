@@ -21,6 +21,7 @@ public abstract class ClientSidePlayerRespawnMixin extends ClientCommonPacketLis
     private void setSkinOnPlayerRespawn(LocalPlayer player, int id) {
         player.setId(id);
         ((ISkinOwner) player).plurify$setCustomSkin(((ISkinOwner) this.minecraft.player).plurify$getSkinTextureAsNativeImage(),
+                ((ISkinOwner) this.minecraft.player).plurify$getPlayerSkinType(),
                 ((ISkinOwner) this.minecraft.player).plurify$getAlterId());
     }
 }

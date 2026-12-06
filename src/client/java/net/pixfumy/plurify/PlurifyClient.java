@@ -11,6 +11,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.pixfumy.plurify.alter.PlayerAltersConfig;
 import net.pixfumy.plurify.fileio.AltersIOHelper;
 import net.pixfumy.plurify.gui.AlterSkinScreen;
@@ -96,13 +97,14 @@ public class PlurifyClient implements ClientModInitializer {
 
 	private void onReceiveSkinChangingPacket(LocalPlayer player, String alterId, String alterName) {
 		NativeImage skinAsNativeImage = SkinsIOHelper.readPlayerAlterSkinFromFile(player, alterId);
+		PlayerModelType skinType = SkinsIOHelper.readPlayerAlterSkinTypeFromFile(player, alterId);
 
 		if (skinAsNativeImage != null) {
 			LOGGER.info("PlurifyClient$globalReceiver(PlayerSwitchAlterS2CPacket) :: processed skin from local file - " +
 					"attempting to set it for alter " + alterName + " with UUID " + alterId);
 		}
 
-		((ISkinOwner) player).plurify$setCustomSkin(skinAsNativeImage, alterId);
+		((ISkinOwner) player).plurify$setCustomSkin(skinAsNativeImage, skinType, alterId);
 	}
 
 }

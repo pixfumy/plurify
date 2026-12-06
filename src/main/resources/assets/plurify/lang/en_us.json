@@ -38,6 +38,8 @@
   "plurify.gui.alter_details_gui.view_ender_chest": "View Alter's Ender Chest",
   "plurify.gui.alter_skin_screen.current_skin": "Currently Selected",
   "plurify.gui.alter_skin_screen.drag_and_drop": "Drag and drop skin .png here to preview",
+  "plurify.gui.alter_skin_screen.model.slim": "Slim",
+  "plurify.gui.alter_skin_screen.model.wide": "Wide",
   "plurify.gui.alter_skin_screen.preview_skin": "Switching to...",
   "plurify.gui.alter_skin_screen.switch_client_only": "Switch - Client Only",
   "plurify.gui.alter_skin_screen.switch_globally": "Switch Globally",

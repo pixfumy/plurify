@@ -32,19 +32,31 @@ public abstract class SkinMixin implements ISkinOwner {
     }
 
     @Override
-    public void plurify$setCustomSkin(@Nullable NativeImage nativeImage, String alterUuid) {
+    public void plurify$setCustomSkin(@Nullable NativeImage nativeImage, @Nullable PlayerModelType playerSkinType, String alterUuid) {
         if (nativeImage == null) {
             skinTextureAsNativeImage = null;
-            playerSkinType = null;
             return;
         }
 
         this.skinTextureAsNativeImage = nativeImage.mappedCopy(i -> i);
-        this.playerSkinType = SkinsIOHelper.determinePlayerSkinType(skinTextureAsNativeImage);
+
+        if (playerSkinType != null) {
+            this.playerSkinType = playerSkinType;
+        } else {
+            this.playerSkinType = SkinsIOHelper.determinePlayerSkinType(nativeImage);
+        }
+
         this.alterId = alterUuid;
 
         DynamicTexture nativeImageBackedTexture = new DynamicTexture(() -> this.alterId, skinTextureAsNativeImage);
         Minecraft.getInstance().getTextureManager().register(Identifier.fromNamespaceAndPath("plurify", this.alterId), nativeImageBackedTexture);
+    }
+
+    @Override
+    public void plurify$writeSkinToFile(NativeImage nativeImage, PlayerModelType skinType, String alterUuid) {
+        AbstractClientPlayer thisPlayer = (AbstractClientPlayer) (Object) this;
+        SkinsIOHelper.writePlayerAlterSkinToFile(thisPlayer, alterUuid, nativeImage);
+        SkinsIOHelper.writePlayerAlterSkinTypeToFile(thisPlayer, alterUuid, skinType);
     }
 
     @Override

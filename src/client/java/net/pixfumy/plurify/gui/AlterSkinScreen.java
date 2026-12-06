@@ -29,8 +29,11 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class AlterSkinScreen extends Screen {
@@ -41,12 +44,14 @@ public class AlterSkinScreen extends Screen {
     private int frame = 0;
     private Button switchClientButton;
     private Button switchGlobalButton;
+    private Button skinTypeButton;
     private Button doneButton;
 
     private final Model.Simple wideModel = new Model.Simple(minecraft.getEntityModels().bakeLayer(ModelLayers.PLAYER), RenderTypes::entityTranslucent);
     private final Model.Simple slimModel = new Model.Simple(minecraft.getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), RenderTypes::entityTranslucent);
 
     private NativeImage skinAsNativeImage;
+    private PlayerModelType skinType;
 
     public AlterSkinScreen(LocalPlayer player, String alterId, String alterName) {
         super(Component.nullToEmpty(alterName));
@@ -55,6 +60,8 @@ public class AlterSkinScreen extends Screen {
 
         this.alterId = alterId;
         this.skinAsNativeImage = ((ISkinOwner) player).plurify$getSkinTextureAsNativeImage();
+        this.skinType = Optional.ofNullable(((ISkinOwner) player).plurify$getPlayerSkinType())
+                .orElse(PlayerModelType.WIDE);
     }
 
     @Override
@@ -65,7 +72,10 @@ public class AlterSkinScreen extends Screen {
         );
 
         this.switchClientButton = Button.builder(Component.translatable("plurify.gui.alter_skin_screen.switch_client_only"),
-                        button -> ((ISkinOwner) player).plurify$setCustomSkin(this.skinAsNativeImage, alterId))
+                        button -> {
+                            ((ISkinOwner) player).plurify$writeSkinToFile(this.skinAsNativeImage, skinType, alterId);
+                            ((ISkinOwner) player).plurify$setCustomSkin(this.skinAsNativeImage, skinType, alterId);
+                        })
                 .pos(width / 2 - 60, 63)
                 .size(120, 20)
                 .build();
@@ -75,7 +85,8 @@ public class AlterSkinScreen extends Screen {
 
         this.switchGlobalButton = Button.builder(Component.translatable("plurify.gui.alter_skin_screen.switch_globally"), button -> {
 
-            ((ISkinOwner) player).plurify$setCustomSkin(this.skinAsNativeImage, alterId);
+            ((ISkinOwner) player).plurify$writeSkinToFile(this.skinAsNativeImage, skinType, alterId);
+            ((ISkinOwner) player).plurify$setCustomSkin(this.skinAsNativeImage, skinType, alterId);
 
             MojangSkinChangeClient.setSkinTextureGlobal(
                     SkinsIOHelper.getPlayerAlterSkinFile(player, alterId),
@@ -90,10 +101,24 @@ public class AlterSkinScreen extends Screen {
         switchGlobalButton.active = false;
         if (skinAsNativeImage != null) {
             switchGlobalButton.active = true;
-            ((ISkinOwner) previewPlayer).plurify$setCustomSkin(skinAsNativeImage, alterId + "_preview");
+            ((ISkinOwner) previewPlayer).plurify$setCustomSkin(skinAsNativeImage, skinType,alterId + "_preview");
         }
 
         this.addRenderableWidget(switchGlobalButton);
+
+        this.skinTypeButton = Button.builder(getLabelForSkinTypeToggle(),
+                button -> {
+                    skinType = skinType == PlayerModelType.WIDE ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+                    button.setMessage(getLabelForSkinTypeToggle());
+                    ((ISkinOwner) previewPlayer).plurify$setCustomSkin(skinAsNativeImage, skinType,alterId + "_preview");
+                    this.switchClientButton.active = true;
+        })
+                .pos(55, height - 50)
+                .size(62, 20)
+                .build();
+
+        skinTypeButton.active = skinAsNativeImage != null;
+        this.addRenderableWidget(skinTypeButton);
 
         this.doneButton = Button.builder(Component.translatable("gui.done"),
                         button -> this.onClose())
@@ -144,14 +169,21 @@ public class AlterSkinScreen extends Screen {
     @Override
     public void onFilesDrop(List<Path> paths) {
         File droppedFile = paths.getFirst().toFile();
-        SkinsIOHelper.writePlayerAlterSkinToFile(player, alterId, droppedFile);
-        NativeImage nativeImage = SkinsIOHelper.readPlayerAlterSkinFromFile(player, alterId);
-        if (nativeImage != null) {
-            this.skinAsNativeImage = nativeImage;
+        try {
+            NativeImage nativeImage = NativeImage.read(new FileInputStream(droppedFile));
+            if (nativeImage != null) {
+                this.skinAsNativeImage = nativeImage;
 
-            ((ISkinOwner) previewPlayer).plurify$setCustomSkin(skinAsNativeImage, alterId + "_preview");
-            this.switchClientButton.active = true;
-            this.switchGlobalButton.active = true;
+                this.skinType = SkinsIOHelper.determinePlayerSkinType(skinAsNativeImage);
+                this.skinTypeButton.active = true;
+                this.skinTypeButton.setMessage(getLabelForSkinTypeToggle());
+
+                ((ISkinOwner) previewPlayer).plurify$setCustomSkin(skinAsNativeImage, skinType, alterId + "_preview");
+                this.switchClientButton.active = true;
+                this.switchGlobalButton.active = true;
+            }
+        } catch (IOException e) {
+            player.sendSystemMessage(Component.literal("Error reading skin"));
         }
     }
 
@@ -199,5 +231,9 @@ public class AlterSkinScreen extends Screen {
         entityRenderState.shadowPieces.clear();
         entityRenderState.outlineColor = 0;
         return entityRenderState;
+    }
+
+    private Component getLabelForSkinTypeToggle() {
+        return Component.translatable("plurify.gui.alter_skin_screen.model." + this.skinType.getSerializedName());
     }
 }
