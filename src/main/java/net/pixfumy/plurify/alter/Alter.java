@@ -122,7 +122,7 @@ public class Alter {
         } else {
             this.level = server.overworld();
             BlockPos spawnPoint = BlockPos.containing(TeleportTransition.createDefault(player, TeleportTransition.DO_NOTHING).position());
-            this.position = new Vec3(spawnPoint.getX(), spawnPoint.getY(), spawnPoint.getZ());
+            this.position = new Vec3(spawnPoint.getX() + 0.5, spawnPoint.getY(), spawnPoint.getZ() + 0.5);
             this.rotation = new Vec2(0, 0);
         }
 

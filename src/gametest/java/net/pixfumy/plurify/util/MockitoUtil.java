@@ -18,8 +18,8 @@ import static org.mockito.internal.stubbing.answers.DoesNothing.doesNothing;
 public class MockitoUtil {
 
     /**
-     * Runs a GameTest within a mocked environment. try-with-resources is used so that separate tests can run asynchronously
-     * using different mocked resources while not violating the principle of at most 1 mock per class.
+     * Runs a GameTest within a mocked environment. try-with-resources is used so that we don't need to close
+     * the mocked resources between each test case.
      *
      * Test method name is passed into this method and used as an identifier to locate test resources for a specific
      * test case, or any other case-specific mock logic we need.

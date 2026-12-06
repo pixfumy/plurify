@@ -3,7 +3,7 @@ plugins {
 	id 'maven-publish'
 }
 
-version = version = "$mod_version+$minecraft_version"
+version = "$mod_version+$minecraft_version"
 group = project.maven_group
 
 base {
@@ -16,7 +16,7 @@ loom {
 	accessWidenerPath = file("src/main/resources/${project.archives_base_name}.accesswidener")
 
 	mods {
-		"modid" {
+		"plurify" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -28,7 +28,7 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}+${project.minecraft_version}"
 
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 	implementation "org.mockito:mockito-junit-jupiter:5.24.0"
@@ -36,7 +36,7 @@ dependencies {
 	implementation include("eu.pb4:sgui:2.2.1+26.3")
 	implementation include("eu.pb4:polymer-resource-pack:0.18.7+26.3")
 
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}+${project.minecraft_version}"
 
 	implementation include("com.konghq:unirest-java:3.11.09:standalone")
 
@@ -44,14 +44,6 @@ dependencies {
 
 test {
 	useJUnitPlatform()
-}
-
-tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	jvmArgs.add("-Dfabric.client.gametest")
-	// Whether to use XVFB to run the game, using a virtual framebuffer. This is useful for headless CI environments.
-	// Defaults to true only on Linux and when the "CI" environment variable is set.
-	// XVFB must be installed, on Debian-based systems you can install it with: `apt install xvfb`
-	useXVFB = true
 }
 
 fabricApi {

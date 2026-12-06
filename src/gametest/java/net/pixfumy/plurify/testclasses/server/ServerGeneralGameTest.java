@@ -1,4 +1,4 @@
-package net.pixfumy.plurify.testclasses;
+package net.pixfumy.plurify.testclasses.server;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
@@ -20,6 +20,7 @@ import net.pixfumy.plurify.alter.IAltersOwner;
 import net.pixfumy.plurify.gui.icon.PlurifyIconUtil;
 import net.pixfumy.plurify.mixin.access.PlayerAdvancementsAccess;
 import net.pixfumy.plurify.mixin.access.StatsCounterAccess;
+import net.pixfumy.plurify.util.TestServerUtil;
 
 import java.util.Map;
 import java.util.Set;
@@ -29,7 +30,7 @@ import java.util.UUID;
  * This gametest validates a little bit of each major component. Joining/leaving worlds, switching alters,
  * File IO (partially mocked), and GUI. More fine-grained testing of each component is done in other tests.
  */
-public class E2EGameTest extends PlurifyGameTestBase {
+public class ServerGeneralGameTest extends ServerGameTestBase {
 
     /**
      * 1. Join a world with no existing Plurify alters or alter data
@@ -65,8 +66,8 @@ public class E2EGameTest extends PlurifyGameTestBase {
         context.assertTrue(PlurifyIconUtil.isAnyPlurifyItem(alter1.getIcon()), "Alter should have a non-null PlurifyIcon");
 
         // create another alter
-        Alter alter2 = createAlterThroughGui(player, "alter2");
-        switchToAlterThroughGui(player, alter2);
+        Alter alter2 = TestServerUtil.createAlterThroughGui(player, "alter2");
+        TestServerUtil.switchToAlterThroughGui(this, player, alter2);
 
         // change some player data
         AdvancementHolder acquireHardwareAdvancement = server.getAdvancements().get(Identifier.parse("story/smelt_iron"));
@@ -81,7 +82,7 @@ public class E2EGameTest extends PlurifyGameTestBase {
         context.assertTrue(player.getAdvancements().getOrStartProgress(acquireHardwareAdvancement).isDone(), "Player has acquire hardware");
         context.assertTrue(player.getStats().getValue(Stats.CUSTOM.get(Stats.JUMP)) == 10, "Player Jump stat is 10");
 
-        switchToAlterThroughGui(player, alter1);
+        TestServerUtil.switchToAlterThroughGui(this, player, alter1);
 
         context.assertFalse(player.level().dimension().equals(Level.NETHER), "Player is no longer in the nether.");
         context.assertValueEqual(player.getInventory().getItem(0), ItemStack.EMPTY, "Player inventory slot 0 is empty");
@@ -152,7 +153,7 @@ public class E2EGameTest extends PlurifyGameTestBase {
         context.assertValueEqual(alter2.getName(), Component.literal("Alter2"), "Alter name");
         context.assertTrue(PlurifyIconUtil.isAnyPlurifyItem(alter2.getIcon()), "Alter should have a non-null PlurifyIcon");
 
-        switchToAlterThroughGui(player, alter2);
+        TestServerUtil.switchToAlterThroughGui(this, player, alter2);
 
         AdvancementHolder acquireHardwareAdvancement = server.getAdvancements().get(Identifier.parse("story/smelt_iron"));
         player.getInventory().setItem(0, Items.FLINT_AND_STEEL.getDefaultInstance());
@@ -165,7 +166,7 @@ public class E2EGameTest extends PlurifyGameTestBase {
         context.assertTrue(player.getAdvancements().getOrStartProgress(acquireHardwareAdvancement).isDone(), "Player has acquire hardware");
         context.assertTrue(player.getStats().getValue(Stats.CUSTOM.get(Stats.JUMP)) == 10, "Player Jump stat is 10");
 
-        switchToAlterThroughGui(player, alter1);
+        TestServerUtil.switchToAlterThroughGui(this, player, alter1);
 
         context.assertFalse(player.level().dimension().equals(Level.NETHER), "Player is no longer in the nether.");
         context.assertValueEqual(player.getInventory().getItem(0), ItemStack.EMPTY, "Player inventory slot 0 is empty");
@@ -229,11 +230,11 @@ public class E2EGameTest extends PlurifyGameTestBase {
         player.getInventory().setItem(1, Items.ENDER_DRAGON_SPAWN_EGG.getDefaultInstance());
 
         Alter alter1 = ((IAltersOwner) player).plurify$getCurrentAlter();
-        Alter alter2 = createAlterThroughGui(player, "Alter2");
+        Alter alter2 = TestServerUtil.createAlterThroughGui(player, "Alter2");
 
         context.assertValueEqual(((IAltersOwner) player).plurify$getAlters().size(), 2, "Player Alters");
 
-        switchToAlterThroughGui(player, alter2);
+        TestServerUtil.switchToAlterThroughGui(this, player, alter2);
 
         context.assertValueEqual(alter2.getName(), Component.literal("Alter2"), "Alter name");
         context.assertTrue(PlurifyIconUtil.isAnyPlurifyItem(alter2.getIcon()), "Alter should have a non-null PlurifyIcon");
@@ -246,7 +247,7 @@ public class E2EGameTest extends PlurifyGameTestBase {
         context.assertFalse(player.getAdvancements().getOrStartProgress(enterEndAdvancement).isDone(),
                 "Alter2 does not have enter end advancement");
 
-        switchToAlterThroughGui(player, alter1);
+        TestServerUtil.switchToAlterThroughGui(this, player, alter1);
 
         context.assertTrue(player.getInventory().getItem(0).getItem() == Items.DIAMOND_SWORD,
                 "Alter1 Inventory slot 0 is diamond sword");
@@ -299,7 +300,7 @@ public class E2EGameTest extends PlurifyGameTestBase {
         Alter alter2 = ((IAltersOwner) player).plurify$getAlters().values().stream().reduce(alter1, (a1, a2) ->
                 a1.isCurrentAlter() ? a2 : a1);
 
-        switchToAlterThroughGui(player, alter2);
+        TestServerUtil.switchToAlterThroughGui(this, player, alter2);
 
         context.assertTrue(player.getInventory().getItem(0).getItem() == Items.DIAMOND_PICKAXE,
                 "Alter2 Inventory slot 0 is diamond pickaxe");
@@ -312,7 +313,7 @@ public class E2EGameTest extends PlurifyGameTestBase {
         context.assertTrue(player.getAdvancements().getOrStartProgress(enterNetherAdvancement).isDone(),
                 "Alter2 has enter nether advancement");
 
-        switchToAlterThroughGui(player, alter1);
+        TestServerUtil.switchToAlterThroughGui(this, player, alter1);
 
         context.assertTrue(player.getInventory().getItem(0).getItem() == Items.DIAMOND_SWORD,
                 "Alter1 Inventory slot 0 is diamond sword");

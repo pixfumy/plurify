@@ -4,12 +4,15 @@
   "version": "1.0.0",
   "name": "Plurify GameTest",
   "environment": "*",
+  "mixins": [
+    "plurify.gametest.mixins.json"
+  ],
   "entrypoints": {
     "fabric-gametest": [
-      "net.pixfumy.plurify.testclasses.E2EGameTest"
+      "net.pixfumy.plurify.testclasses.server.ServerGeneralGameTest"
     ],
     "fabric-client-gametest": [
-      "net.pixfumy.plurify.testclasses.ClientGameTest"
+      "net.pixfumy.plurify.testclasses.client.ClientGeneralGameTest"
     ]
   }
 }

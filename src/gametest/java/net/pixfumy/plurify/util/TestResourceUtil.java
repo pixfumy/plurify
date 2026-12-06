@@ -1,6 +1,6 @@
 package net.pixfumy.plurify.util;
 
-import net.pixfumy.plurify.testclasses.PlurifyGameTestBase;
+import net.pixfumy.plurify.testclasses.server.ServerGameTestBase;
 
 import java.net.URISyntaxException;
 import java.nio.file.Path;
@@ -12,7 +12,7 @@ public class TestResourceUtil {
         try {
             return Paths.get(TestResourceUtil.class.getClassLoader().getResource(resourceName).toURI());
         } catch (URISyntaxException | NullPointerException e) {
-            PlurifyGameTestBase.LOGGER.info("Could not find resource " + resourceName + ", defaulting to null");
+            ServerGameTestBase.LOGGER.info("Could not find resource " + resourceName + ", defaulting to null");
             return null;
         }
     }
